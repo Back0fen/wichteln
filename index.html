@@ -46,13 +46,13 @@
   }
   .walze {
     flex: 1; background: linear-gradient(180deg, #bbb 0%, #fff 25%, #fff 75%, #bbb 100%);
-    border-radius: 6px; display: flex; align-items: center; justify-content: center;
-    overflow: hidden; color: #222;
+    border-radius: 6px; position: relative; overflow: hidden; color: #222;
   }
+  /* Streifen mit Symbolen, der beim Drehen nach oben durchläuft */
+  .streifen { position: absolute; left: 0; right: 0; top: 0; height: 100%; will-change: transform; }
+  .zelle { height: 100%; display: flex; align-items: center; justify-content: center; }
   .walze .sym { width: 80%; height: 70%; display: flex; align-items: center; justify-content: center;
                 font-size: clamp(2.2rem, 11vw, 4rem); line-height: 1; }
-  .walze.dreht .sym { animation: ruckeln .08s linear infinite; filter: blur(1.5px); }
-  @keyframes ruckeln { 0% { transform: translateY(-25%); } 100% { transform: translateY(25%); } }
   .sym svg, .sym img { width: 100%; height: 100%; object-fit: contain; }
 
   /* Video: versteckt (schwarz), bis es wirklich läuft */
@@ -96,9 +96,9 @@
 
       <div class="display">
         <div class="walzen" id="walzen">
-          <div class="walze"><div class="sym"></div></div>
-          <div class="walze"><div class="sym"></div></div>
-          <div class="walze"><div class="sym"></div></div>
+          <div class="walze"></div>
+          <div class="walze"></div>
+          <div class="walze"></div>
         </div>
         <div id="player-box"><div id="player"></div></div>
         <div id="gif-box"><img id="gif" alt=""></div>
@@ -176,7 +176,42 @@
   }
   const walzen = [...document.querySelectorAll('.walze')];
   const zufallsIndex = () => Math.floor(Math.random() * SYMBOLE.length);
-  const setzeSymbol = (w, idx) => w.querySelector('.sym').innerHTML = symbolHtml(SYMBOLE[idx]);
+  const zelleHtml = idx => '<div class="zelle"><div class="sym">' + symbolHtml(SYMBOLE[idx]) + '</div></div>';
+  const setzeSymbol = (w, idx) => { w.dataset.idx = idx; w.innerHTML = '<div class="streifen">' + zelleHtml(idx) + '</div>'; };
+
+  // Alle Symbolbilder schon vorab laden, damit beim Drehen nichts nachlädt
+  SYMBOLE.forEach(e => {
+    const url = (typeof e === 'object' && e) ? e.bild : ((/^https?:\/\//i.test(e) || /\.(png|jpe?g|gif|webp|svg)$/i.test(e)) ? e : null);
+    if (url) { const img = new Image(); img.src = url; }
+  });
+
+  // ============================================================
+  // EINSTELLUNGEN Walzen-Animation
+  // ============================================================
+  const DREH_DAUER_MS   = 1600;   // so lange dreht die erste Walze
+  const DREH_VERSATZ_MS = 600;    // jede weitere Walze dreht so viel länger
+  const DREH_SYMBOLE    = 10;     // so viele Symbole laufen bei der ersten Walze durch (mehr = schneller)
+
+  // Eine Walze drehen lassen und auf Symbol "ziel" stoppen
+  function dreheWalze(w, i, ziel, fertig) {
+    const h = w.clientHeight;
+    const anzahl = DREH_SYMBOLE + i * 4;
+    const liste = [Number(w.dataset.idx) || 0];
+    for (let k = 0; k < anzahl; k++) liste.push(zufallsIndex());
+    liste.push(ziel);
+    const streifen = document.createElement('div');
+    streifen.className = 'streifen';
+    streifen.style.height = 'auto';
+    streifen.innerHTML = liste.map(zelleHtml).join('');
+    streifen.querySelectorAll('.zelle').forEach(z => z.style.height = h + 'px');
+    w.innerHTML = '';
+    w.appendChild(streifen);
+    const dauer = DREH_DAUER_MS + i * DREH_VERSATZ_MS;
+    streifen.getBoundingClientRect();   // Startposition festhalten
+    streifen.style.transition = 'transform ' + dauer + 'ms cubic-bezier(.15,.55,.25,1)';
+    streifen.style.transform = 'translateY(' + (-(liste.length - 1) * h) + 'px)';
+    setTimeout(() => { setzeSymbol(w, ziel); fertig(); }, dauer + 30);
+  }
   walzen.forEach(w => setzeSymbol(w, zufallsIndex()));
 
   // Endstellung der Walzen: drei gleiche, oder garantiert NICHT drei gleiche
@@ -275,12 +310,7 @@
 
     const stellung = endStellung(zug.dreiGleiche);
     walzen.forEach((w, i) => {
-      w.classList.add('dreht');
-      const takt = setInterval(() => setzeSymbol(w, zufallsIndex()), 80);
-      setTimeout(() => {
-        clearInterval(takt);
-        w.classList.remove('dreht');
-        setzeSymbol(w, stellung[i]);
+      dreheWalze(w, i, stellung[i], () => {
         if (i === walzen.length - 1) {
           if (!aktuell) { hebel.disabled = false; return; }   // keine drei gleichen -> nichts zeigen
           // Ergebnis stehen lassen, dann Video/Bild zeigen
@@ -296,7 +326,7 @@
             setTimeout(() => { if (meinZug === zugNr) hebel.disabled = false; }, 5000);  // Sicherheitsnetz
           }, ERGEBNIS_STEHEN_MS);
         }
-      }, 1000 + i * 450);
+      });
     });
 
     geplant = planeZug();   // nächsten Zug schon festlegen
