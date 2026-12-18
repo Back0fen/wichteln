@@ -3,70 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎁 Dein Wichtelgeschenk</title>
+<title>🎰 Dein Wichtelgeschenk</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    font-family: Georgia, serif; text-align: center; color: #fff; overflow-x: hidden;
-    background: radial-gradient(ellipse at top, #1d3b5f 0%, #0b1d33 60%, #050d18 100%);
-    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem 1rem 4rem;
+    font-family: "Trebuchet MS", Arial, sans-serif; color: #fff; text-align: center;
+    background: radial-gradient(ellipse at center, #3a1450 0%, #14061f 70%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
+    overflow-x: hidden;
   }
-  #schnee { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  main { position: relative; z-index: 1; width: 100%; max-width: 640px; }
-  h1 { color: #f4c542; font-size: clamp(1.8rem, 6vw, 2.8rem); margin-bottom: 1.2rem;
-       text-shadow: 0 0 18px rgba(244,197,66,.5); }
-  #knopf {
-    font-size: 6rem; background: none; border: none; cursor: pointer;
-    animation: wackeln 2s ease-in-out infinite; -webkit-tap-highlight-color: transparent;
-  }
-  #knopf:focus-visible { outline: 3px dashed #f4c542; outline-offset: 10px; border-radius: 12px; }
-  .hinweis { margin-top: .8rem; font-size: 1.1rem; opacity: .85; }
-  @keyframes wackeln {
-    0%,70%,100% { transform: rotate(0) scale(1); }
-    75% { transform: rotate(-10deg) scale(1.1); } 85% { transform: rotate(10deg) scale(1.1); }
-  }
+  .wrap { display: flex; align-items: center; gap: 0; }
 
-  /* Das kleine Video-Fenster */
-  #fenster {
-    display: none; margin: 0 auto; width: 100%; max-width: 560px;
-    border: 6px solid #f4c542; border-radius: 14px; overflow: hidden; background: #000;
-    box-shadow: 0 0 0 6px #c8102e, 0 20px 50px rgba(0,0,0,.6);
-    animation: auftauchen .7s ease-out both;
+  /* ---------- Automat ---------- */
+  .automat {
+    width: min(86vw, 480px); padding: 18px 18px 22px; border-radius: 26px 26px 14px 14px;
+    background: linear-gradient(180deg, #e0262f, #9c0f18);
+    border: 5px solid #ffcc33;
+    box-shadow: 0 0 0 4px #7a0a10, 0 25px 60px rgba(0,0,0,.7), inset 0 6px 14px rgba(255,255,255,.25);
   }
-  #fenster .rahmen { position: relative; width: 100%; padding-top: 56.25%; } /* 16:9 */
-  #fenster iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  @keyframes auftauchen { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
-  .gruss { display: none; margin-top: 1.3rem; font-size: 1.2rem; }
+  .titel {
+    font-size: clamp(1.4rem, 6vw, 2.1rem); font-weight: bold; letter-spacing: 3px; color: #ffe066;
+    text-shadow: 0 0 10px #ff9900, 0 0 22px #ff5500; margin-bottom: 12px;
+  }
+  .lichter { display: flex; justify-content: space-around; margin-bottom: 12px; }
+  .lichter span {
+    width: 12px; height: 12px; border-radius: 50%; background: #ffcc33;
+    box-shadow: 0 0 8px #ffcc33; animation: blinken 1s infinite;
+  }
+  .lichter span:nth-child(even) { animation-delay: .5s; }
+  @keyframes blinken { 50% { opacity: .25; } }
+
+  /* Display: 16:9, enthält erst die Walzen, dann das Video */
+  .display {
+    position: relative; width: 100%; padding-top: 56.25%; border-radius: 12px; overflow: hidden;
+    background: #000; border: 5px solid #333; box-shadow: inset 0 0 25px rgba(0,0,0,.9);
+  }
+  .walzen {
+    position: absolute; inset: 0; display: flex; gap: 6px; padding: 8px; background: #111;
+    transition: opacity .3s;
+  }
+  .walze {
+    flex: 1; background: linear-gradient(180deg, #bbb 0%, #fff 25%, #fff 75%, #bbb 100%);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; color: #222;
+  }
+  .walze .sym { width: 80%; height: 70%; display: flex; align-items: center; justify-content: center;
+                font-size: clamp(2.2rem, 11vw, 4rem); line-height: 1; }
+  .walze.dreht .sym { animation: ruckeln .08s linear infinite; filter: blur(1.5px); }
+  @keyframes ruckeln { 0% { transform: translateY(-25%); } 100% { transform: translateY(25%); } }
+  .sym svg { width: 100%; height: 100%; }
+
+  /* Video: versteckt (schwarz), bis es wirklich läuft */
+  #player-box { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #player-box.an { opacity: 1; pointer-events: auto; }
+  #player-box iframe, #player { width: 100%; height: 100%; border: 0; }
+
+  .schlitz { margin: 16px auto 0; width: 60%; height: 14px; border-radius: 7px; background: #3a0507;
+             box-shadow: inset 0 3px 6px rgba(0,0,0,.8); }
+  .hinweis { margin-top: 14px; font-size: 1rem; color: #ffe9a8; }
+
+  /* ---------- Hebel ---------- */
+  .hebel-halter {
+    width: 26px; height: 90px; background: linear-gradient(90deg, #888, #ddd, #888);
+    border-radius: 0 10px 10px 0; position: relative; align-self: center; margin-top: 40px;
+  }
+  #hebel {
+    position: absolute; left: 4px; bottom: 45px; width: 60px; height: 200px;
+    cursor: pointer; border: none; background: none; transform-origin: 9px 100%;
+    transition: transform .25s ease-in; -webkit-tap-highlight-color: transparent;
+  }
+  #hebel .stange { position: absolute; left: 4px; bottom: 0; width: 10px; height: 170px;
+                   background: linear-gradient(90deg, #999, #eee, #999); border-radius: 5px; }
+  #hebel .kugel { position: absolute; left: -9px; top: 0; width: 36px; height: 36px; border-radius: 50%;
+                  background: radial-gradient(circle at 35% 30%, #ff7b7b, #c00 60%, #700);
+                  box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+  #hebel.gezogen { transform: scaleY(-1); }
+  #hebel:disabled { cursor: default; }
+  #hebel:focus-visible { outline: 3px dashed #ffcc33; outline-offset: 4px; }
 </style>
 </head>
 <body>
-  <canvas id="schnee"></canvas>
-  <main>
-    <!-- HIER ANPASSEN: Überschrift -->
-    <h1>Frohe Weihnachten! 🎄</h1>
+  <div class="wrap">
+    <div class="automat">
+      <!-- HIER ANPASSEN: Schriftzug oben auf dem Automaten -->
+      <div class="titel">★ JACKPOT ★</div>
+      <div class="lichter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
-    <div id="start">
-      <button id="knopf" aria-label="Geschenk öffnen">🎁</button>
-      <p class="hinweis">Tippe auf das Geschenk, um es zu öffnen</p>
-    </div>
-
-    <div id="fenster">
-      <div class="rahmen">
-        <iframe id="video" referrerpolicy="strict-origin-when-cross-origin"
-                allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen
-                title="Überraschung"></iframe>
+      <div class="display">
+        <div class="walzen" id="walzen">
+          <div class="walze"><div class="sym"></div></div>
+          <div class="walze"><div class="sym"></div></div>
+          <div class="walze"><div class="sym"></div></div>
+        </div>
+        <div id="player-box"><div id="player"></div></div>
       </div>
+
+      <div class="schlitz"></div>
+      <p class="hinweis" id="hinweis">Zieh am Hebel! 👉</p>
     </div>
-    <!-- HIER ANPASSEN: Text unter dem Video -->
-    <p class="gruss" id="gruss">Ho ho ho! Viel Spaß mit deinem Geschenk 🎅</p>
-  </main>
+
+    <div class="hebel-halter">
+      <button id="hebel" aria-label="Hebel ziehen"><span class="stange"></span><span class="kugel"></span></button>
+    </div>
+  </div>
 
 <script>
   // ============================================================
   // HIER ANPASSEN: Liste der YouTube-Videos (zufällig wird eins gewählt).
   // Nur die Video-ID eintragen, das ist der Teil nach "watch?v=" in der Adresse.
-  // Beispiel: https://www.youtube.com/watch?v=dQw4w9WgXcQ  ->  "dQw4w9WgXcQ"
   // Für weitere Videos einfach eine Zeile im gleichen Format ergänzen.
   // ============================================================
   const VIDEOS = [
@@ -74,37 +119,77 @@
     "iDLmYZ5HqgM",   // Metal Pipe
   ];
 
-  const id = VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
+  // ---------- Walzen-Symbole ----------
+  const SYMBOLE = [
+    '🦡',  // Dachs
+    '🦥',  // Faultier
+    '🍞',  // Toast
+    // Namensschild "Rainer"
+    '<svg viewBox="0 0 100 60"><rect x="3" y="8" width="94" height="44" rx="8" fill="#1d4fa0" stroke="#0b2a5c" stroke-width="4"/><text x="50" y="38" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">RAINER</text></svg>',
+    // Polnische Flagge
+    '<svg viewBox="0 0 80 50"><rect width="80" height="25" fill="#fff" stroke="#ccc"/><rect y="25" width="80" height="25" fill="#dc143c"/></svg>',
+    // Fluss
+    '<svg viewBox="0 0 80 60"><rect width="80" height="60" rx="6" fill="#bfe3a6"/><path d="M-5 10 C 20 0, 30 30, 50 25 S 75 45, 90 40 L 90 58 C 70 62, 55 40, 35 45 S 5 25, -5 30 Z" fill="#2f86d6"/><path d="M5 22 q8 -5 16 0 M40 36 q8 -5 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  ];
 
-  document.getElementById('knopf').addEventListener('click', () => {
-    document.getElementById('video').src =
-      "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0";
-    document.getElementById('start').style.display = 'none';
-    document.getElementById('fenster').style.display = 'block';
-    document.getElementById('gruss').style.display = 'block';
+  const videoId = VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
+  const walzen = [...document.querySelectorAll('.walze')];
+  const zufall = () => SYMBOLE[Math.floor(Math.random() * SYMBOLE.length)];
+  walzen.forEach(w => w.querySelector('.sym').innerHTML = zufall());
+
+  // ---------- YouTube-Player vorladen (unsichtbar) ----------
+  let player = null, playerBereit = false, walzenFertig = false, laeuft = false;
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+      videoId: videoId,
+      playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
+      events: {
+        onReady: () => { playerBereit = true; },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) { laeuft = true; zeigen(); }
+        }
+      }
+    });
+  }
+
+  // Video erst sichtbar machen, wenn es läuft UND die Walzen stehen
+  function zeigen() {
+    if (!laeuft || !walzenFertig) return;
+    document.getElementById('walzen').style.opacity = 0;
+    document.getElementById('player-box').classList.add('an');
+    document.getElementById('hinweis').textContent = 'Gewonnen! 🎉';
+  }
+
+  // ---------- Hebel ----------
+  const hebel = document.getElementById('hebel');
+  hebel.addEventListener('click', () => {
+    hebel.disabled = true;
+    hebel.classList.add('gezogen');
+    setTimeout(() => hebel.classList.remove('gezogen'), 400);
+    document.getElementById('hinweis').textContent = 'Rattert …';
+
+    // Video sofort (im Klick) starten, damit Browser Ton erlauben. Es bleibt versteckt.
+    if (playerBereit) player.playVideo();
+
+    walzen.forEach((w, i) => {
+      w.classList.add('dreht');
+      const takt = setInterval(() => w.querySelector('.sym').innerHTML = zufall(), 80);
+      setTimeout(() => {
+        clearInterval(takt);
+        w.classList.remove('dreht');
+        w.querySelector('.sym').innerHTML = zufall();
+        if (i === walzen.length - 1) {
+          walzenFertig = true;
+          if (!playerBereit) { hebel.disabled = false; document.getElementById('hinweis').textContent = 'Nochmal ziehen!'; return; }
+          if (!laeuft) player.playVideo();
+          zeigen();
+        }
+      }, 1000 + i * 450);
+    });
   });
-
-  // Schneefall
-  const c = document.getElementById('schnee'), ctx = c.getContext('2d');
-  let flocken = [];
-  function groesse() {
-    c.width = innerWidth; c.height = innerHeight;
-    flocken = Array.from({ length: Math.min(150, Math.floor(innerWidth / 8)) }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height,
-      r: Math.random() * 3 + 1, v: Math.random() + 0.4, d: Math.random() * 6
-    }));
-  }
-  function schneien() {
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    for (const f of flocken) {
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-      f.d += .01; f.y += f.v; f.x += Math.sin(f.d) * .5;
-      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
-    }
-    requestAnimationFrame(schneien);
-  }
-  addEventListener('resize', groesse); groesse(); schneien();
 </script>
 </body>
 </html>
