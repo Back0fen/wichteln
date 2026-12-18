@@ -22,7 +22,6 @@ const SYMBOLE = [
   '🍞',  // Toast
   '🦶',  // Fuß
   { bild: 'Test.jpg', groesse: 100 },   // dein eigenes Bild
-  'https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif',   // tanzende Katze
   // Namensschild "Rainer"
   '<svg viewBox="0 0 100 60"><rect x="3" y="8" width="94" height="44" rx="8" fill="#1d4fa0" stroke="#0b2a5c" stroke-width="4"/><text x="50" y="38" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">RAINER</text></svg>',
   // Polnische Flagge

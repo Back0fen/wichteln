@@ -58,6 +58,9 @@
   #player-box { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; }
   #player-box.an { opacity: 1; pointer-events: auto; }
   #player-box iframe, #player { width: 100%; height: 100%; border: 0; }
+  #gif-box { position: absolute; inset: 0; background: #000; display: none; }
+  #gif-box.an { display: block; }
+  #gif-box img { width: 100%; height: 100%; object-fit: contain; }
 
   .schlitz { margin: 16px auto 0; width: 60%; height: 14px; border-radius: 7px; background: #3a0507;
              box-shadow: inset 0 3px 6px rgba(0,0,0,.8); }
@@ -97,6 +100,7 @@
           <div class="walze"><div class="sym"></div></div>
         </div>
         <div id="player-box"><div id="player"></div></div>
+        <div id="gif-box"><img id="gif" alt=""></div>
       </div>
 
       <div class="schlitz"></div>
@@ -113,25 +117,32 @@
 <script>
   // Die Listen stehen in videos.js und symbole.js.
 
-  // Aus einem YouTube-Link (oder einer reinen ID) die Video-ID holen
-  function idAus(eintrag) {
-    const m = String(eintrag).trim().match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
-    return m ? m[1] : String(eintrag).trim();
+  // ---------- Ergebnisse: YouTube-Videos und GIFs/Bilder ----------
+  function ytId(eintrag) {
+    const t = String(eintrag).trim();
+    const m = t.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+    if (m) return m[1];
+    if (/^[\w-]{11}$/.test(t)) return t;   // reine Video-ID
+    return null;                           // kein YouTube -> Bild/GIF
   }
-  const VIDEO_IDS = VIDEOS.map(idAus);
+  const ERGEBNISSE = VIDEOS.map(e => {
+    const id = ytId(e);
+    return id ? { typ: 'video', id: id } : { typ: 'bild', url: String(e).trim() };
+  });
+  const ersteVideoId = (ERGEBNISSE.find(e => e.typ === 'video') || {}).id;
 
-  let videoId = null;
-  function neuesVideo() {
+  // Zufällig, möglichst nicht zweimal hintereinander dasselbe
+  let letztes = null;
+  function neuesErgebnis() {
     let neu;
-    do { neu = VIDEO_IDS[Math.floor(Math.random() * VIDEO_IDS.length)]; }
-    while (VIDEO_IDS.length > 1 && neu === videoId);
-    videoId = neu;
+    do { neu = ERGEBNISSE[Math.floor(Math.random() * ERGEBNISSE.length)]; }
+    while (ERGEBNISSE.length > 1 && neu === letztes);
+    letztes = neu;
     return neu;
   }
-  // Zufälliges Video, möglichst nicht zweimal hintereinander dasselbe
-  neuesVideo();
 
-  // Symbol als HTML: Bild (Dateiname oder http-Link) -> <img>, sonst Emoji/SVG direkt.
+  // ---------- Walzen-Symbole ----------
+  // Bild (Dateiname oder http-Link) -> <img>, sonst Emoji/SVG direkt.
   // Ein Eintrag kann auch { bild: '...', groesse: 80 } sein (groesse in Prozent).
   function symbolHtml(e) {
     let bild = null, groesse = 100;
@@ -146,53 +157,71 @@
 
   // ---------- YouTube-Player vorladen (unsichtbar) ----------
   let player = null, playerBereit = false, walzenFertig = false, laeuft = false;
-  const tag = document.createElement('script');
-  tag.src = 'https://www.youtube.com/iframe_api';
-  document.head.appendChild(tag);
+  let aktuell = null;
+  if (ersteVideoId) {
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  }
   function onYouTubeIframeAPIReady() {
     player = new YT.Player('player', {
-      videoId: videoId,
+      videoId: ersteVideoId,
       playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
       events: {
         onReady: () => { playerBereit = true; },
         onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING) { laeuft = true; zeigen(); }
-          // Falls das Video nicht startet, Hebel nach kurzer Zeit wieder freigeben
-          if (e.data === YT.PlayerState.ENDED || e.data === YT.PlayerState.PAUSED) hebel.disabled = false;
+          if (e.data === YT.PlayerState.PLAYING && aktuell && aktuell.typ === 'video') { laeuft = true; zeigen(); }
+          if ((e.data === YT.PlayerState.ENDED || e.data === YT.PlayerState.PAUSED) && walzenFertig) hebel.disabled = false;
         }
       }
     });
   }
 
-  // Video erst sichtbar machen, wenn es läuft UND die Walzen stehen
+  const walzenEl = document.getElementById('walzen');
+  const playerBox = document.getElementById('player-box');
+  const gifBox = document.getElementById('gif-box');
+  const gif = document.getElementById('gif');
+
+  // Ergebnis erst zeigen, wenn die Walzen stehen (und ein Video wirklich läuft)
   function zeigen() {
-    if (!laeuft || !walzenFertig) return;
-    document.getElementById('walzen').style.opacity = 0;
-    document.getElementById('player-box').classList.add('an');
+    if (!walzenFertig) return;
+    if (aktuell.typ === 'video') {
+      if (!laeuft) return;
+      playerBox.classList.add('an');
+    } else {
+      gifBox.classList.add('an');
+    }
+    walzenEl.style.opacity = 0;
     document.getElementById('hinweis').textContent = '';
     hebel.disabled = false;   // man darf wieder ziehen
   }
 
   // ---------- Hebel ----------
   const hebel = document.getElementById('hebel');
-  let ersterZug = true;
   hebel.addEventListener('click', () => {
-    if (!playerBereit) return;          // YouTube lädt noch
+    const naechstes = neuesErgebnis();
+    if (naechstes.typ === 'video' && !playerBereit) { letztes = null; return; }  // YouTube lädt noch
+    aktuell = naechstes;
+
     hebel.disabled = true;
     hebel.classList.add('gezogen');
     setTimeout(() => hebel.classList.remove('gezogen'), 400);
     document.getElementById('hinweis').textContent = '';
 
-    // Video wieder verstecken, Walzen zeigen
+    // Alles verstecken, Walzen zeigen
     walzenFertig = false; laeuft = false;
-    document.getElementById('player-box').classList.remove('an');
-    document.getElementById('walzen').style.opacity = 1;
+    playerBox.classList.remove('an');
+    gifBox.classList.remove('an');
+    walzenEl.style.opacity = 1;
+    if (playerBereit) player.mute();
 
-    // Video sofort (im Klick) starten, damit Browser Ton erlauben. Es bleibt versteckt.
-    // Stumm starten, damit man während des Ratterns nichts hört; Ton kommt, wenn die Walzen stehen.
-    player.mute();
-    if (ersterZug) { player.playVideo(); ersterZug = false; }
-    else { player.loadVideoById(neuesVideo()); }
+    if (aktuell.typ === 'video') {
+      // Video sofort (im Klick) starten, damit Browser Ton erlauben. Bleibt versteckt und stumm.
+      player.loadVideoById(aktuell.id);
+    } else {
+      if (playerBereit) player.pauseVideo();
+      gif.src = aktuell.url;   // GIF schon mal laden
+    }
 
     walzen.forEach((w, i) => {
       w.classList.add('dreht');
@@ -203,9 +232,11 @@
         w.querySelector('.sym').innerHTML = zufall();
         if (i === walzen.length - 1) {
           walzenFertig = true;
-          player.seekTo(0, true);   // Video von vorne
-          player.unMute();
-          player.playVideo();
+          if (aktuell.typ === 'video') {
+            player.seekTo(0, true);   // Video von vorne
+            player.unMute();
+            player.playVideo();
+          }
           zeigen();
           setTimeout(() => { hebel.disabled = false; }, 4000);  // Sicherheitsnetz
         }

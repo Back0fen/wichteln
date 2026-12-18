@@ -1,19 +1,26 @@
 // ============================================================
-// VIDEOS für den Spielautomaten
-// Bei jedem Hebelzug wird zufällig eins davon abgespielt.
+// ERGEBNISSE des Spielautomaten: YouTube-Videos und GIFs
+// Bei jedem Hebelzug wird zufällig eins davon im Display gezeigt.
 //
-// So trägst du ein Video ein:
-//   - Den ganz normalen YouTube-Link kopieren und in Anführungszeichen
-//     setzen, mit Komma am Ende. Zum Beispiel:
-//     "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-//   - Kurzlinks (youtu.be/...) und Shorts-Links gehen auch.
+// So trägst du etwas ein (in Anführungszeichen, Komma am Ende):
 //
-// Achtung: Manche Videos erlauben YouTube nicht auf fremden Seiten.
+//   - Ein YouTube-Video: einfach den normalen Link einfügen.
+//       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+//     Kurzlinks (youtu.be/...) und Shorts-Links gehen auch.
+//
+//   - Ein GIF oder Bild aus dem Internet: direkter Link, der auf
+//     .gif, .png oder .jpg endet.
+//       "https://media.tenor.com/....gif",
+//
+//   - Ein GIF oder Bild, das du selbst ins Repository hochgeladen hast
+//     (direkt neben index.html, Name genau gleich, auch Groß/Klein):
+//       "lustig.gif",
+//
+// Achtung: Manche YouTube-Videos dürfen nicht auf fremden Seiten laufen.
 // Dann bleibt das Display schwarz. So ein Video einfach wieder löschen.
 // ============================================================
 const VIDEOS = [
-  
-"https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
-  
-"https://www.youtube.com/watch?v=iDLmYZ5HqgM",   // Metal Pipe
+  "https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
+  "https://www.youtube.com/watch?v=iDLmYZ5HqgM",   // Metal Pipe
+  "https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
 ];
