@@ -17,10 +17,10 @@
 //        { bild: 'Test.jpg', groesse: 70 },
 // ============================================================
 const SYMBOLE = [
-  '🦡',  // Dachs
+  { bild: 'Dachs.png', groesse: 100 },,  // Dachs
   '🦥',  // Faultier
   '🍞',  // Toast
-  '🦶',  // Fuß
+  { bild: 'Fuesse.png', groesse: 100 },,  // Fuß
   { bild: 'Drachenlord.png', groesse: 100 },   // dein eigenes Bild
   // Polnische Flagge
   '<svg viewBox="0 0 80 50"><rect width="80" height="25" fill="#fff" stroke="#ccc"/><rect y="25" width="80" height="25" fill="#dc143c"/></svg>',
