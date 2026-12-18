@@ -5,226 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎁 Dein Wichtelgeschenk</title>
 <style>
-  /* ============================================================
-     HIER ANPASSEN: Texte stehen weiter unten im <body>,
-     gekennzeichnet mit "HIER ANPASSEN".
-     ============================================================ */
-  :root {
-    --rot: #c8102e;
-    --dunkelrot: #8b0a1f;
-    --gruen: #1f6f43;
-    --gold: #f4c542;
-    --nacht: #0b1d33;
-    --schnee: #fdfdfd;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
   body {
-    font-family: Georgia, "Times New Roman", serif;
-    color: var(--schnee);
-    background: radial-gradient(ellipse at top, #1d3b5f 0%, var(--nacht) 60%, #050d18 100%);
-    min-height: 100vh;
-    overflow-x: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2rem 1rem 5rem;
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: Georgia, serif; text-align: center; color: #fff;
+    background: radial-gradient(ellipse at top, #1d3b5f 0%, #0b1d33 60%, #050d18 100%);
   }
-
-  /* ---------- Schneefall ---------- */
-  #schnee { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-
-  /* ---------- Schneehügel unten ---------- */
-  .huegel {
-    position: fixed; left: -10%; right: -10%; bottom: -60px; height: 140px;
-    background: #eef4fb; border-radius: 50% 50% 0 0; z-index: 1;
-    box-shadow: 0 -10px 40px rgba(255,255,255,.25);
-  }
-
-  main { position: relative; z-index: 2; max-width: 640px; width: 100%; }
-
-  h1 {
-    font-size: clamp(2rem, 6vw, 3.2rem);
-    color: var(--gold);
-    text-shadow: 0 0 18px rgba(244,197,66,.55);
-    margin-bottom: .4rem;
-  }
-  .untertitel { font-size: 1.15rem; opacity: .9; margin-bottom: 2.5rem; }
-
-  /* ---------- Geschenkbox ---------- */
-  .geschenk {
-    position: relative; width: 200px; height: 200px; margin: 0 auto 2rem;
-    cursor: pointer; animation: wackeln 2.4s ease-in-out infinite;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .geschenk:focus-visible { outline: 3px dashed var(--gold); outline-offset: 12px; border-radius: 8px; }
-  .box {
-    position: absolute; bottom: 0; left: 10px; width: 180px; height: 140px;
-    background: linear-gradient(135deg, var(--rot), var(--dunkelrot));
-    border-radius: 6px; box-shadow: 0 15px 35px rgba(0,0,0,.5);
-  }
-  .deckel {
-    position: absolute; top: 30px; left: 0; width: 200px; height: 42px;
-    background: linear-gradient(135deg, #e01a3a, var(--rot));
-    border-radius: 6px; z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,.35);
-    transition: transform .8s cubic-bezier(.5,-0.4,.5,1.4), opacity .8s;
-  }
-  .band-v { position: absolute; left: 50%; transform: translateX(-50%); width: 28px; height: 100%; background: var(--gold); }
-  .band-h { position: absolute; top: 50%; transform: translateY(-50%); width: 100%; height: 26px; background: var(--gold); }
-  .schleife { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); width: 90px; height: 40px; }
-  .schleife::before, .schleife::after {
-    content: ""; position: absolute; top: 4px; width: 40px; height: 32px;
-    border: 9px solid var(--gold); border-radius: 50% 50% 50% 50%;
-  }
-  .schleife::before { left: 0; transform: rotate(-20deg); }
-  .schleife::after  { right: 0; transform: rotate(20deg); }
-
-  .geschenk.offen { animation: none; cursor: default; }
-  .geschenk.offen .deckel { transform: translate(60px, -140px) rotate(35deg); opacity: 0; }
-
-  .hinweis { font-size: 1rem; opacity: .85; animation: pulsieren 1.8s ease-in-out infinite; }
-
-  @keyframes wackeln {
-    0%, 70%, 100% { transform: rotate(0); }
-    75% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); }
-    85% { transform: rotate(-4deg); } 90% { transform: rotate(4deg); }
-  }
-  @keyframes pulsieren { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
-
-  /* ---------- Karte mit dem Geschenk ---------- */
-  .karte {
-    display: none; background: rgba(255,255,255,.97); color: #2b2b2b;
-    border-radius: 16px; padding: 2rem 1.6rem; margin-top: 1rem;
-    border: 4px solid var(--gold);
-    box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 0 8px rgba(200,16,46,.35);
-    animation: erscheinen .9s ease-out both;
-  }
-  .karte.sichtbar { display: block; }
-  .karte h2 { color: var(--rot); font-size: 1.9rem; margin-bottom: .8rem; }
-  .karte p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 1rem; }
-  .gutschein {
-    display: inline-block; margin: .5rem 0 1.2rem; padding: 1rem 1.4rem;
-    border: 3px dashed var(--gruen); border-radius: 10px; background: #f3faf5;
-    color: var(--gruen); font-size: 1.35rem; font-weight: bold;
-  }
-  .unterschrift { font-style: italic; color: #555; }
-  @keyframes erscheinen {
-    from { opacity: 0; transform: translateY(40px) scale(.9); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  /* ---------- Konfetti ---------- */
-  .konfetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 3; pointer-events: none; animation: fallen linear forwards; }
-  @keyframes fallen { to { transform: translateY(110vh) rotate(720deg); } }
-
-  footer { position: fixed; bottom: 14px; left: 0; right: 0; z-index: 2; color: #6a7f99; font-size: .85rem; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .geschenk, .hinweis { animation: none; }
-  }
+  h1 { color: #f4c542; font-size: 2rem; }
+  a { color: #f4c542; }
 </style>
+<script>
+  // ============================================================
+  // HIER ANPASSEN: Liste der Seiten, auf die zufällig weitergeleitet wird.
+  // Einfach weitere Zeilen im gleichen Format ergänzen:
+  //   "https://...",
+  // (Anführungszeichen und Komma am Ende nicht vergessen)
+  // ============================================================
+  const ZIELE = [
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
+    "https://www.youtube.com/watch?v=QH2-TGUlwu4",   // Nyan Cat
+  ];
+
+  const ziel = ZIELE[Math.floor(Math.random() * ZIELE.length)];
+  window.location.replace(ziel);
+</script>
 </head>
 <body>
-  <canvas id="schnee"></canvas>
-  <div class="huegel"></div>
-
-  <main>
-    <!-- HIER ANPASSEN: Überschrift und Untertitel -->
-    <h1>Frohe Weihnachten! 🎄</h1>
-    <p class="untertitel">Dein Wichtel hat etwas für dich vorbereitet …</p>
-
-    <div class="geschenk" id="geschenk" role="button" tabindex="0" aria-label="Geschenk öffnen">
-      <div class="box"><div class="band-v"></div></div>
-      <div class="deckel"><div class="band-v"></div><div class="schleife"></div></div>
-    </div>
-    <p class="hinweis" id="hinweis">👆 Tippe auf das Geschenk, um es zu öffnen</p>
-
-    <div class="karte" id="karte" aria-live="polite">
-      <!-- HIER ANPASSEN: Text deines Geschenks -->
-      <h2>Ho ho ho! 🎅</h2>
-      <p>Liebe Wichtel-Person,<br>
-         du hast dieses Jahr einen ganz besonderen Gutschein gezogen:</p>
-      <div class="gutschein">🍪 Ein gemeinsamer Plätzchen-Back-Abend 🍪</div>
-      <p>Einzulösen, wann immer du Lust hast. Ich freue mich drauf!</p>
-      <p class="unterschrift">Dein geheimer Wichtel ✨</p>
-    </div>
-  </main>
-
-  <footer>Mit ❤️ gemacht · Weihnachten 2026</footer>
-
-<script>
-  // ---------- Schneefall ----------
-  const canvas = document.getElementById('schnee');
-  const ctx = canvas.getContext('2d');
-  let flocken = [];
-  function groesse() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const anzahl = Math.min(180, Math.floor(window.innerWidth / 7));
-    flocken = Array.from({ length: anzahl }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 3 + 1,
-      v: Math.random() * 1 + 0.4,
-      d: Math.random() * Math.PI * 2
-    }));
-  }
-  function schneien() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    for (const f of flocken) {
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
-      f.d += 0.01;
-      f.y += f.v;
-      f.x += Math.sin(f.d) * 0.5;
-      if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
-    }
-    requestAnimationFrame(schneien);
-  }
-  window.addEventListener('resize', groesse);
-  groesse();
-  schneien();
-
-  // ---------- Geschenk öffnen ----------
-  const geschenk = document.getElementById('geschenk');
-  const karte = document.getElementById('karte');
-  const hinweis = document.getElementById('hinweis');
-
-  function konfetti() {
-    const farben = ['#c8102e', '#f4c542', '#1f6f43', '#ffffff', '#4fa3e0'];
-    for (let i = 0; i < 120; i++) {
-      const k = document.createElement('div');
-      k.className = 'konfetti';
-      k.style.left = Math.random() * 100 + 'vw';
-      k.style.background = farben[Math.floor(Math.random() * farben.length)];
-      k.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
-      k.style.animationDelay = (Math.random() * 0.6) + 's';
-      k.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-      document.body.appendChild(k);
-      setTimeout(() => k.remove(), 6000);
-    }
-  }
-
-  function oeffnen() {
-    if (geschenk.classList.contains('offen')) return;
-    geschenk.classList.add('offen');
-    geschenk.setAttribute('aria-label', 'Geschenk geöffnet');
-    hinweis.style.display = 'none';
-    konfetti();
-    setTimeout(() => {
-      karte.classList.add('sichtbar');
-      karte.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 600);
-  }
-
-  geschenk.addEventListener('click', oeffnen);
-  geschenk.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oeffnen(); }
-  });
-</script>
+  <div>
+    <h1>🎁 Dein Geschenk wird ausgepackt …</h1>
+    <p>Falls nichts passiert, <a id="link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">klick hier</a>.</p>
+  </div>
+  <script>document.getElementById('link').href = ziel;</script>
 </body>
 </html>
