@@ -5,8 +5,8 @@
 //   1. Ein Emoji:
 //        '🦡',
 //
-//   2. Ein eigenes Bild oder GIF, das du ins Repository hochgeladen hast
-//      (direkt neben index.html, Name genau gleich, auch Groß/Klein):
+//   2. Ein eigenes Bild oder GIF: Datei in den Ordner symbole/ hochladen
+//      und hier nur den Dateinamen eintragen (Name genau gleich, auch Groß/Klein):
 //        'Test.jpg',
 //
 //   3. Ein Bild oder GIF aus dem Internet (direkter Link, der auf

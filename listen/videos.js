@@ -12,8 +12,9 @@
 //     .gif, .png oder .jpg endet.
 //       "https://media.tenor.com/....gif",
 //
-//   - Ein GIF oder Bild, das du selbst ins Repository hochgeladen hast
-//     (direkt neben index.html, Name genau gleich, auch Groß/Klein):
+//   - Ein eigenes Video (mp4), GIF oder Bild: Datei in den Ordner videos/
+//     hochladen und hier nur den Dateinamen eintragen (Groß/Klein beachten):
+//       "mein-video.mp4",
 //       "lustig.gif",
 //
 // Achtung: Manche YouTube-Videos dürfen nicht auf fremden Seiten laufen.
@@ -26,6 +27,6 @@ const VIDEOS = [
   //"https://www.youtube.com/watch?v=OyDyOweu-PA", // polish cow
   //"https://www.youtube.com/watch?v=PQ_HvLHvCYo", // Drachenlord Motorrad
   //"https://youtu.be/-BkrdU0mKyQ?si=5VL-SEKS5BhwWJ8j&t=4", // Barcelona
-  "https://porngifmag.com/content/2018/12/allfinegirls-nekane-and-ulia_001.gif", //tits
+  "ESN_AMUMU_2.01244.mp4",   // eigenes Video (liegt im Ordner videos/)
   //"https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
 ];

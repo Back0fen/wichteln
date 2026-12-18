@@ -62,6 +62,9 @@
   #gif-box { position: absolute; inset: 0; background: #000; display: none; }
   #gif-box.an { display: block; }
   #gif-box img { width: 100%; height: 100%; object-fit: contain; }
+  #datei-box { position: absolute; inset: 0; background: #000; display: none; }
+  #datei-box.an { display: block; }
+  #datei-box video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 
   .schlitz { margin: 16px auto 0; width: 60%; height: 14px; border-radius: 7px; background: #3a0507;
              box-shadow: inset 0 3px 6px rgba(0,0,0,.8); }
@@ -102,6 +105,7 @@
         </div>
         <div id="player-box"><div id="player"></div></div>
         <div id="gif-box"><img id="gif" alt=""></div>
+        <div id="datei-box"><video id="datei" playsinline preload="auto" controls></video></div>
       </div>
 
       <div class="schlitz"></div>
@@ -115,11 +119,18 @@
 
 <script>
   // Listen immer frisch laden (kein alter Stand aus dem Browser-Cache)
-  document.write('<script src="videos.js?v=' + Date.now() + '"><\/script>');
-  document.write('<script src="symbole.js?v=' + Date.now() + '"><\/script>');
+  document.write('<script src="listen/videos.js?v=' + Date.now() + '"><\/script>');
+  document.write('<script src="listen/symbole.js?v=' + Date.now() + '"><\/script>');
 </script>
 <script>
-  // Die Listen stehen in videos.js und symbole.js.
+  // Die Listen stehen in listen/videos.js und listen/symbole.js.
+  // Ordner: symbole/ = Bilder für die Walzen, videos/ = eigene Videos/Bilder/GIFs als Ergebnis.
+
+  // Reiner Dateiname -> im passenden Ordner suchen; Links und Pfade mit / bleiben wie sie sind
+  function pfad(name, ordner) {
+    const t = String(name).trim();
+    return (/^https?:\/\//i.test(t) || t.includes('/')) ? t : ordner + '/' + t;
+  }
 
   // ============================================================
   // EINSTELLUNGEN
@@ -149,11 +160,13 @@
   VIDEOS.forEach(e => {
     const id = ytId(e);
     if (id) VIDEO_LISTE.push({ typ: 'video', id: id, start: startZeit(e) });
-    else BILD_LISTE.push({ typ: 'bild', url: String(e).trim() });
+    else if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(e).trim())) VIDEO_LISTE.push({ typ: 'datei', url: pfad(e, 'videos') });
+    else BILD_LISTE.push({ typ: 'bild', url: pfad(e, 'videos') });
   });
 
   // Bilder/GIFs schon beim Öffnen der Seite im Hintergrund vorladen
   BILD_LISTE.forEach(b => { const img = new Image(); img.src = b.url; });
+  const YT_LISTE = VIDEO_LISTE.filter(v => v.typ === 'video');
 
   // Zufällig aus einer Liste, möglichst nicht zweimal hintereinander dasselbe
   const letzte = new Map();
@@ -180,6 +193,7 @@
     let bild = null, groesse = 100;
     if (typeof e === 'object' && e) { bild = e.bild; groesse = e.groesse || 100; }
     else if (/^https?:\/\//i.test(e) || /\.(png|jpe?g|gif|webp|svg)$/i.test(e)) bild = e;
+    if (bild) bild = pfad(bild, 'symbole');
     if (bild) return '<img src="' + bild + '" alt="" style="width:' + groesse + '%;height:' + groesse + '%">';
     return e;
   }
@@ -191,7 +205,7 @@
   // Alle Symbolbilder schon vorab laden, damit beim Drehen nichts nachlädt
   SYMBOLE.forEach(e => {
     const url = (typeof e === 'object' && e) ? e.bild : ((/^https?:\/\//i.test(e) || /\.(png|jpe?g|gif|webp|svg)$/i.test(e)) ? e : null);
-    if (url) { const img = new Image(); img.src = url; }
+    if (url) { const img = new Image(); img.src = pfad(url, 'symbole'); }
   });
 
   // ============================================================
@@ -234,9 +248,9 @@
 
   // ---------- YouTube-Player vorladen (unsichtbar) ----------
   const hinweis = document.getElementById('hinweis');
-  let player = null, playerBereit = !VIDEO_LISTE.length;
+  let player = null, playerBereit = !YT_LISTE.length;
   let aktuell = null, zeigenErlaubt = false, laeuft = false, wartetAufStart = false;
-  if (VIDEO_LISTE.length) {
+  if (YT_LISTE.length) {
     const tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(tag);
@@ -244,7 +258,7 @@
     hinweis.textContent = 'Zieh am Hebel! 👉';
   }
   function onYouTubeIframeAPIReady() {
-    const ersteId = (geplant.ergebnis && geplant.ergebnis.typ === 'video') ? geplant.ergebnis.id : VIDEO_LISTE[0].id;
+    const ersteId = (geplant.ergebnis && geplant.ergebnis.typ === 'video') ? geplant.ergebnis.id : YT_LISTE[0].id;
     player = new YT.Player('player', {
       videoId: ersteId,
       playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
@@ -272,6 +286,8 @@
   const playerBox = document.getElementById('player-box');
   const gifBox = document.getElementById('gif-box');
   const gif = document.getElementById('gif');
+  const dateiBox = document.getElementById('datei-box');
+  const datei = document.getElementById('datei');
   const hebel = document.getElementById('hebel');
 
   function zeigen() {
@@ -286,6 +302,8 @@
           if (zug === zugNr && player.getCurrentTime() < soll - 0.5) player.seekTo(soll, true);
         }, ms));
       }
+    } else if (aktuell.typ === 'datei') {
+      dateiBox.classList.add('an');
     } else {
       gifBox.classList.add('an');
     }
@@ -310,6 +328,8 @@
     zeigenErlaubt = false; laeuft = false; wartetAufStart = false;
     playerBox.classList.remove('an');
     gifBox.classList.remove('an');
+    dateiBox.classList.remove('an');
+    datei.pause();
     walzenEl.style.opacity = 1;
 
     if (player) { player.mute(); player.pauseVideo(); }
@@ -318,6 +338,12 @@
       player.mute();
       wartetAufStart = true;
       player.loadVideoById({ videoId: aktuell.id, startSeconds: aktuell.start });
+    } else if (aktuell && aktuell.typ === 'datei') {
+      // Eigenes Video: im Klick kurz stumm anspielen (damit der Browser später Ton erlaubt), dann anhalten
+      if (!datei.src.endsWith(aktuell.url)) datei.src = aktuell.url;
+      datei.muted = true;
+      const p = datei.play();
+      if (p && p.then) p.then(() => { if (!zeigenErlaubt) datei.pause(); }).catch(() => {});
     } else if (aktuell) {
       gif.src = aktuell.url;
     }
@@ -331,6 +357,11 @@
           setTimeout(() => {
             if (meinZug !== zugNr) return;
             zeigenErlaubt = true;
+            if (aktuell.typ === 'datei') {
+              datei.currentTime = 0;
+              datei.muted = false;
+              const q = datei.play(); if (q && q.catch) q.catch(() => {});
+            }
             if (aktuell.typ === 'video') {
               player.seekTo(aktuell.start, true);   // an den Start aus dem Link (sonst Anfang)
               player.unMute();
