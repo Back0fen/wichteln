@@ -22,6 +22,9 @@
 const VIDEOS = [
   "https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
   "https://www.youtube.com/watch?v=iDLmYZ5HqgM",   // Metal Pipe
-  "https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
-  "https://bilder.deutschlandfunk.de/b4/db/cd/86/b4dbcd86-636d-40e1-a01f-5290ac2bbb34/benjamin-netanjahu-124-1920x1080.jpg",
+  "https://youtu.be/9bxaZSBS89g?si=bE_dfbkWL6jH9kRi&t=12", //rari
+  "https://www.youtube.com/watch?v=OyDyOweu-PA", // polish cow
+  "https://www.youtube.com/watch?v=PQ_HvLHvCYo", // Drachenlord Motorrad
+  "https://youtu.be/-BkrdU0mKyQ?si=5VL-SEKS5BhwWJ8j&t=4", // Barcelona 
+  //"https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
 ];
