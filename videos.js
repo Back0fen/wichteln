@@ -20,11 +20,12 @@
 // Dann bleibt das Display schwarz. So ein Video einfach wieder löschen.
 // ============================================================
 const VIDEOS = [
-  "https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
-  "https://www.youtube.com/watch?v=iDLmYZ5HqgM",   // Metal Pipe
-  "https://youtu.be/9bxaZSBS89g?si=bE_dfbkWL6jH9kRi&t=12", //rari
-  "https://www.youtube.com/watch?v=OyDyOweu-PA", // polish cow
-  "https://www.youtube.com/watch?v=PQ_HvLHvCYo", // Drachenlord Motorrad
-  "https://youtu.be/-BkrdU0mKyQ?si=5VL-SEKS5BhwWJ8j&t=4", // Barcelona 
+  //"https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
+  //"https://www.youtube.com/watch?v=iDLmYZ5HqgM",   // Metal Pipe
+  //"https://youtu.be/9bxaZSBS89g?si=bE_dfbkWL6jH9kRi&t=12", //rari
+  //"https://www.youtube.com/watch?v=OyDyOweu-PA", // polish cow
+  //"https://www.youtube.com/watch?v=PQ_HvLHvCYo", // Drachenlord Motorrad
+  //"https://youtu.be/-BkrdU0mKyQ?si=5VL-SEKS5BhwWJ8j&t=4", // Barcelona
+  "https://porngifmag.com/content/2018/12/allfinegirls-nekane-and-ulia_001.gif", //tits
   //"https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
 ];
