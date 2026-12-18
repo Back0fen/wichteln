@@ -105,7 +105,7 @@
       </div>
 
       <div class="schlitz"></div>
-      <p class="hinweis" id="hinweis">Zieh am Hebel! 👉</p>
+      <p class="hinweis" id="hinweis">lädt …</p>
     </div>
 
     <div class="hebel-halter">
@@ -121,7 +121,13 @@
 <script>
   // Die Listen stehen in videos.js und symbole.js.
 
-  // ---------- Ergebnisse: YouTube-Videos und GIFs/Bilder ----------
+  // ============================================================
+  // EINSTELLUNGEN
+  // ============================================================
+  const CHANCE_DREI_GLEICHE = 0.30;   // 30 % der Züge: drei gleiche Symbole -> Bild/GIF
+  const ERGEBNIS_STEHEN_MS  = 2000;   // so lange bleiben die Walzen stehen, bevor Video/Bild kommt
+
+  // ---------- Ergebnisse: YouTube-Videos und Bilder/GIFs ----------
   function ytId(eintrag) {
     const t = String(eintrag).trim();
     const m = t.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
@@ -129,21 +135,35 @@
     if (/^[\w-]{11}$/.test(t)) return t;   // reine Video-ID
     return null;                           // kein YouTube -> Bild/GIF
   }
-  const ERGEBNISSE = VIDEOS.map(e => {
+  const VIDEO_LISTE = [], BILD_LISTE = [];
+  VIDEOS.forEach(e => {
     const id = ytId(e);
-    return id ? { typ: 'video', id: id } : { typ: 'bild', url: String(e).trim() };
+    if (id) VIDEO_LISTE.push({ typ: 'video', id: id });
+    else BILD_LISTE.push({ typ: 'bild', url: String(e).trim() });
   });
-  const ersteVideoId = (ERGEBNISSE.find(e => e.typ === 'video') || {}).id;
 
-  // Zufällig, möglichst nicht zweimal hintereinander dasselbe
-  let letztes = null;
-  function neuesErgebnis() {
+  // Bilder/GIFs schon beim Öffnen der Seite im Hintergrund vorladen
+  BILD_LISTE.forEach(b => { const img = new Image(); img.src = b.url; });
+
+  // Zufällig aus einer Liste, möglichst nicht zweimal hintereinander dasselbe
+  const letzte = new Map();
+  function ziehe(liste) {
     let neu;
-    do { neu = ERGEBNISSE[Math.floor(Math.random() * ERGEBNISSE.length)]; }
-    while (ERGEBNISSE.length > 1 && neu === letztes);
-    letztes = neu;
+    do { neu = liste[Math.floor(Math.random() * liste.length)]; }
+    while (liste.length > 1 && neu === letzte.get(liste));
+    letzte.set(liste, neu);
     return neu;
   }
+
+  // Nächsten Zug schon vorher festlegen, damit das Video vorbereitet werden kann
+  function planeZug() {
+    let dreiGleiche;
+    if (!VIDEO_LISTE.length) dreiGleiche = true;
+    else if (!BILD_LISTE.length) dreiGleiche = false;
+    else dreiGleiche = Math.random() < CHANCE_DREI_GLEICHE;
+    return { dreiGleiche: dreiGleiche, ergebnis: ziehe(dreiGleiche ? BILD_LISTE : VIDEO_LISTE) };
+  }
+  let geplant = planeZug();
 
   // ---------- Walzen-Symbole ----------
   // Bild (Dateiname oder http-Link) -> <img>, sonst Emoji/SVG direkt.
@@ -156,26 +176,49 @@
     return e;
   }
   const walzen = [...document.querySelectorAll('.walze')];
-  const zufall = () => symbolHtml(SYMBOLE[Math.floor(Math.random() * SYMBOLE.length)]);
-  walzen.forEach(w => w.querySelector('.sym').innerHTML = zufall());
+  const zufallsIndex = () => Math.floor(Math.random() * SYMBOLE.length);
+  const setzeSymbol = (w, idx) => w.querySelector('.sym').innerHTML = symbolHtml(SYMBOLE[idx]);
+  walzen.forEach(w => setzeSymbol(w, zufallsIndex()));
+
+  // Endstellung der Walzen: drei gleiche, oder garantiert NICHT drei gleiche
+  function endStellung(dreiGleiche) {
+    if (dreiGleiche) { const x = zufallsIndex(); return walzen.map(() => x); }
+    let st;
+    do { st = walzen.map(zufallsIndex); }
+    while (SYMBOLE.length > 1 && st.every(x => x === st[0]));
+    return st;
+  }
 
   // ---------- YouTube-Player vorladen (unsichtbar) ----------
-  let player = null, playerBereit = false, walzenFertig = false, laeuft = false;
-  let aktuell = null;
-  if (ersteVideoId) {
+  const hinweis = document.getElementById('hinweis');
+  let player = null, playerBereit = !VIDEO_LISTE.length;
+  let aktuell = null, zeigenErlaubt = false, laeuft = false, wartetAufStart = false;
+  if (VIDEO_LISTE.length) {
     const tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(tag);
+  } else {
+    hinweis.textContent = 'Zieh am Hebel! 👉';
   }
   function onYouTubeIframeAPIReady() {
+    const ersteId = geplant.ergebnis.typ === 'video' ? geplant.ergebnis.id : VIDEO_LISTE[0].id;
     player = new YT.Player('player', {
-      videoId: ersteVideoId,
+      videoId: ersteId,
       playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
       events: {
-        onReady: () => { playerBereit = true; },
+        onReady: () => {
+          playerBereit = true;
+          hinweis.textContent = 'Zieh am Hebel! 👉';
+        },
         onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING && aktuell && aktuell.typ === 'video') { laeuft = true; zeigen(); }
-          if ((e.data === YT.PlayerState.ENDED || e.data === YT.PlayerState.PAUSED) && walzenFertig) hebel.disabled = false;
+          if (e.data !== YT.PlayerState.PLAYING || !aktuell || aktuell.typ !== 'video') return;
+          if (wartetAufStart) {
+            // Video ist angelaufen (stumm, versteckt): anhalten und warten, bis es gezeigt werden darf
+            wartetAufStart = false;
+            if (!zeigenErlaubt) { player.pauseVideo(); laeuft = true; return; }
+          }
+          laeuft = true;
+          zeigen();
         }
       }
     });
@@ -185,67 +228,74 @@
   const playerBox = document.getElementById('player-box');
   const gifBox = document.getElementById('gif-box');
   const gif = document.getElementById('gif');
+  const hebel = document.getElementById('hebel');
 
-  // Ergebnis erst zeigen, wenn die Walzen stehen (und ein Video wirklich läuft)
   function zeigen() {
-    if (!walzenFertig) return;
+    if (!zeigenErlaubt) return;
     if (aktuell.typ === 'video') {
-      if (!laeuft) return;
-      playerBox.classList.add('an');
+      if (!playerBox.classList.contains('an')) {
+        if (!laeuft) return;                      // Video noch nicht bereit -> gleich nochmal über onStateChange
+        playerBox.classList.add('an');
+      }
     } else {
       gifBox.classList.add('an');
     }
     walzenEl.style.opacity = 0;
-    document.getElementById('hinweis').textContent = '';
     hebel.disabled = false;   // man darf wieder ziehen
   }
 
   // ---------- Hebel ----------
-  const hebel = document.getElementById('hebel');
   hebel.addEventListener('click', () => {
-    const naechstes = neuesErgebnis();
-    if (naechstes.typ === 'video' && !playerBereit) { letztes = null; return; }  // YouTube lädt noch
-    aktuell = naechstes;
+    if (!playerBereit) { hinweis.textContent = 'lädt noch … einen Moment'; return; }
+    const zug = geplant;
+    aktuell = zug.ergebnis;
 
     hebel.disabled = true;
     hebel.classList.add('gezogen');
     setTimeout(() => hebel.classList.remove('gezogen'), 400);
-    document.getElementById('hinweis').textContent = '';
+    hinweis.textContent = '';
 
     // Alles verstecken, Walzen zeigen
-    walzenFertig = false; laeuft = false;
+    zeigenErlaubt = false; laeuft = false; wartetAufStart = false;
     playerBox.classList.remove('an');
     gifBox.classList.remove('an');
     walzenEl.style.opacity = 1;
-    if (playerBereit) player.mute();
 
     if (aktuell.typ === 'video') {
-      // Video sofort (im Klick) starten, damit Browser Ton erlauben. Bleibt versteckt und stumm.
+      // Im Klick starten (stumm), damit der Browser später Ton erlaubt. Läuft kurz an und wird dann angehalten.
+      player.mute();
+      wartetAufStart = true;
       player.loadVideoById(aktuell.id);
     } else {
-      if (playerBereit) player.pauseVideo();
-      gif.src = aktuell.url;   // GIF schon mal laden
+      if (player) { player.mute(); player.pauseVideo(); }
+      gif.src = aktuell.url;
     }
 
+    const stellung = endStellung(zug.dreiGleiche);
     walzen.forEach((w, i) => {
       w.classList.add('dreht');
-      const takt = setInterval(() => w.querySelector('.sym').innerHTML = zufall(), 80);
+      const takt = setInterval(() => setzeSymbol(w, zufallsIndex()), 80);
       setTimeout(() => {
         clearInterval(takt);
         w.classList.remove('dreht');
-        w.querySelector('.sym').innerHTML = zufall();
+        setzeSymbol(w, stellung[i]);
         if (i === walzen.length - 1) {
-          walzenFertig = true;
-          if (aktuell.typ === 'video') {
-            player.seekTo(0, true);   // Video von vorne
-            player.unMute();
-            player.playVideo();
-          }
-          zeigen();
-          setTimeout(() => { hebel.disabled = false; }, 4000);  // Sicherheitsnetz
+          // Ergebnis stehen lassen, dann Video/Bild zeigen
+          setTimeout(() => {
+            zeigenErlaubt = true;
+            if (aktuell.typ === 'video') {
+              player.seekTo(0, true);
+              player.unMute();
+              player.playVideo();
+            }
+            zeigen();
+            setTimeout(() => { hebel.disabled = false; }, 5000);  // Sicherheitsnetz
+          }, ERGEBNIS_STEHEN_MS);
         }
       }, 1000 + i * 450);
     });
+
+    geplant = planeZug();   // nächsten Zug schon festlegen
   });
 </script>
 </body>
