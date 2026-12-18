@@ -18,9 +18,9 @@
 // ============================================================
 const SYMBOLE = [
   { bild: 'Dachs.png', groesse: 100 },  // Dachs
-  { bild: 'sloth.png', groesse: 100 },,  // Faultier
+  { bild: 'Sloth.png', groesse: 100 },  // Faultier
   { bild: 'Fuesse.png', groesse: 100 },  // Fuß
   { bild: 'Drachenlord.png', groesse: 100 },   // dein eigenes Bild
-  { bild: 'bobr.png', groesse: 100 }', // Polen
+  { bild: 'Bobr.png', groesse: 100 }', // Polen
   { bild: 'Fliessgewaesser_klein.png', groesse: 100 },   // Fluss
   ];
