@@ -129,6 +129,15 @@
   const ERGEBNIS_STEHEN_MS  = 2000;   // so lange bleiben die Walzen stehen, bevor Video/Bild kommt
 
   // ---------- Ergebnisse: YouTube-Videos und Bilder/GIFs ----------
+  // Startzeit aus dem Link lesen: ...&t=12, ?t=1m30s oder &start=12 (in Sekunden)
+  function startZeit(eintrag) {
+    const m = String(eintrag).match(/[?&#](?:t|start)=([0-9hms]+)/);
+    if (!m) return 0;
+    const v = m[1];
+    if (/^\d+$/.test(v)) return Number(v);
+    const teil = (z) => { const x = v.match(new RegExp('(\\d+)' + z)); return x ? Number(x[1]) : 0; };
+    return teil('h') * 3600 + teil('m') * 60 + teil('s');
+  }
   function ytId(eintrag) {
     const t = String(eintrag).trim();
     const m = t.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
@@ -139,7 +148,7 @@
   const VIDEO_LISTE = [], BILD_LISTE = [];
   VIDEOS.forEach(e => {
     const id = ytId(e);
-    if (id) VIDEO_LISTE.push({ typ: 'video', id: id });
+    if (id) VIDEO_LISTE.push({ typ: 'video', id: id, start: startZeit(e) });
     else BILD_LISTE.push({ typ: 'bild', url: String(e).trim() });
   });
 
@@ -303,7 +312,7 @@
       // Im Klick starten (stumm), damit der Browser später Ton erlaubt. Läuft kurz an und wird dann angehalten.
       player.mute();
       wartetAufStart = true;
-      player.loadVideoById(aktuell.id);
+      player.loadVideoById({ videoId: aktuell.id, startSeconds: aktuell.start });
     } else if (aktuell) {
       gif.src = aktuell.url;
     }
@@ -318,7 +327,7 @@
             if (meinZug !== zugNr) return;
             zeigenErlaubt = true;
             if (aktuell.typ === 'video') {
-              player.seekTo(0, true);
+              player.seekTo(aktuell.start, true);   // an den Start aus dem Link (sonst Anfang)
               player.unMute();
               player.playVideo();
             }
