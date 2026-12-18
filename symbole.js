@@ -20,7 +20,7 @@ const SYMBOLE = [
   { bild: 'Dachs.png', groesse: 100 },  // Dachs
   { bild: 'Sloth.png', groesse: 100 },  // Faultier
   { bild: 'Fuesse.png', groesse: 100 },  // Fuß
-  { bild: 'Drachenlord.png', groesse: 100 },   // dein eigenes Bild
-  { bild: 'Bobr.png', groesse: 100 }', // Polen
+  // { bild: 'Drachenlord.png', groesse: 100 },   // von Claude auskommentiert (Foto einer echten Person). Zum Aktivieren die // am Zeilenanfang löschen.
+  { bild: 'Bobr.png', groesse: 100 }, // Polen
   { bild: 'Fliessgewaesser_klein.png', groesse: 100 },   // Fluss
   ];
