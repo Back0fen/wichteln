@@ -108,55 +108,37 @@
     </div>
   </div>
 
+<script src="videos.js"></script>
+<script src="symbole.js"></script>
 <script>
-  // ============================================================
-  // HIER ANPASSEN: Liste der YouTube-Videos (zufällig wird eins gewählt).
-  // Nur die Video-ID eintragen, das ist der Teil nach "watch?v=" in der Adresse.
-  // Für weitere Videos einfach eine Zeile im gleichen Format ergänzen.
-  // ============================================================
-  const VIDEOS = [
-    "dQw4w9WgXcQ",   // Rickroll
-    "iDLmYZ5HqgM",   // Metal Pipe
-  ];
+  // Die Listen stehen in videos.js und symbole.js.
 
-  // ============================================================
-  // HIER ANPASSEN: Walzen-Symbole.
-  // Jede Zeile ist ein Symbol. Möglich sind:
-  //   - ein Emoji, z. B.  '🦡',
-  //   - ein eigenes Bild: Bilddatei (png, jpg, gif, webp oder svg) zusätzlich
-  //     ins Repository hochladen und hier nur den Dateinamen eintragen, z. B.
-  //     'mein-bild.png',
-  //     Groß-/Kleinschreibung muss genau stimmen.
-  // ============================================================
-  const SYMBOLE = [
-    '🦡',  // Dachs
-    '🦥',  // Faultier
-    '🍞',  // Toast
-    '🦶',  // Fuß
-    '<img src="Test.jpg" style="width:60%; height:60%">',  // Beispiel für ein eigenes Bild (Datei beispiel.png muss mit hochgeladen sein)
-    // Namensschild "Rainer"
-    '<svg viewBox="0 0 100 60"><rect x="3" y="8" width="94" height="44" rx="8" fill="#1d4fa0" stroke="#0b2a5c" stroke-width="4"/><text x="50" y="38" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">RAINER</text></svg>',
-    // Polnische Flagge
-    '<svg viewBox="0 0 80 50"><rect width="80" height="25" fill="#fff" stroke="#ccc"/><rect y="25" width="80" height="25" fill="#dc143c"/></svg>',
-    // Fluss
-    '<svg viewBox="0 0 80 60"><rect width="80" height="60" rx="6" fill="#bfe3a6"/><path d="M-5 10 C 20 0, 30 30, 50 25 S 75 45, 90 40 L 90 58 C 70 62, 55 40, 35 45 S 5 25, -5 30 Z" fill="#2f86d6"/><path d="M5 22 q8 -5 16 0 M40 36 q8 -5 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
-  ];
+  // Aus einem YouTube-Link (oder einer reinen ID) die Video-ID holen
+  function idAus(eintrag) {
+    const m = String(eintrag).trim().match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+    return m ? m[1] : String(eintrag).trim();
+  }
+  const VIDEO_IDS = VIDEOS.map(idAus);
 
-  // Zufälliges Video, möglichst nicht zweimal hintereinander dasselbe
   let videoId = null;
   function neuesVideo() {
     let neu;
-    do { neu = VIDEOS[Math.floor(Math.random() * VIDEOS.length)]; }
-    while (VIDEOS.length > 1 && neu === videoId);
+    do { neu = VIDEO_IDS[Math.floor(Math.random() * VIDEO_IDS.length)]; }
+    while (VIDEO_IDS.length > 1 && neu === videoId);
     videoId = neu;
     return neu;
   }
+  // Zufälliges Video, möglichst nicht zweimal hintereinander dasselbe
   neuesVideo();
 
-  // Symbol als HTML: Bilddatei -> <img>, sonst Emoji/SVG direkt
-  function symbolHtml(s) {
-    if (/\.(png|jpe?g|gif|webp|svg)$/i.test(s)) return '<img src="' + s + '" alt="">';
-    return s;
+  // Symbol als HTML: Bild (Dateiname oder http-Link) -> <img>, sonst Emoji/SVG direkt.
+  // Ein Eintrag kann auch { bild: '...', groesse: 80 } sein (groesse in Prozent).
+  function symbolHtml(e) {
+    let bild = null, groesse = 100;
+    if (typeof e === 'object' && e) { bild = e.bild; groesse = e.groesse || 100; }
+    else if (/^https?:\/\//i.test(e) || /\.(png|jpe?g|gif|webp|svg)$/i.test(e)) bild = e;
+    if (bild) return '<img src="' + bild + '" alt="" style="width:' + groesse + '%;height:' + groesse + '%">';
+    return e;
   }
   const walzen = [...document.querySelectorAll('.walze')];
   const zufall = () => symbolHtml(SYMBOLE[Math.floor(Math.random() * SYMBOLE.length)]);
