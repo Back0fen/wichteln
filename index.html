@@ -280,6 +280,11 @@
       if (!playerBox.classList.contains('an')) {
         if (!laeuft) return;                      // Video noch nicht bereit -> gleich nochmal über onStateChange
         playerBox.classList.add('an');
+        // Sicherheitshalber prüfen, ob das Video wirklich an der Startzeit läuft
+        const soll = aktuell.start || 0, zug = zugNr;
+        if (soll > 0) [400, 1200].forEach(ms => setTimeout(() => {
+          if (zug === zugNr && player.getCurrentTime() < soll - 0.5) player.seekTo(soll, true);
+        }, ms));
       }
     } else {
       gifBox.classList.add('an');
