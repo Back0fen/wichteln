@@ -28,5 +28,6 @@ const VIDEOS = [
   "https://www.youtube.com/watch?v=PQ_HvLHvCYo", // Drachenlord Motorrad
   "https://youtu.be/-BkrdU0mKyQ?si=5VL-SEKS5BhwWJ8j&t=4", // Barcelona
   "ESN_AMUMU_2.01244.mp4",   // eigenes Video (liegt im Ordner videos/)
+  "https://porngifmag.com/content/2018/12/allfinegirls-nekane-and-ulia_001.gif", //tits
   //"https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
 ];
