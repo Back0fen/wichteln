@@ -4,27 +4,27 @@
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESN Wichteln 2026</title>
+<title>ESN Throwback 2026</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
     font-family: "Trebuchet MS", Arial, sans-serif; color: #fff; text-align: center;
     background: radial-gradient(ellipse at center, #3a1450 0%, #14061f 70%);
-    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: .75rem;
     overflow-x: hidden;
   }
   .wrap { display: flex; align-items: center; gap: 0; }
 
   /* ---------- Automat ---------- */
   .automat {
-    width: min(86vw, 480px); padding: 18px 18px 22px; border-radius: 26px 26px 14px 14px;
+    width: min(calc(100vw - 4.5rem), calc((100vh - 1.5rem - 190px) / 0.5625)); max-width: 1400px; padding: 18px 18px 22px; border-radius: 26px 26px 14px 14px;
     background: linear-gradient(180deg, #e0262f, #9c0f18);
     border: 5px solid #ffcc33;
     box-shadow: 0 0 0 4px #7a0a10, 0 25px 60px rgba(0,0,0,.7), inset 0 6px 14px rgba(255,255,255,.25);
   }
   .titel {
-    font-size: clamp(1.4rem, 6vw, 2.1rem); font-weight: bold; letter-spacing: 3px; color: #ffe066;
+    font-size: clamp(1.4rem, min(5vw, 6vh), 3.6rem); font-weight: bold; letter-spacing: 3px; color: #ffe066;
     text-shadow: 0 0 10px #ff9900, 0 0 22px #ff5500; margin-bottom: 12px;
   }
   .lichter { display: flex; justify-content: space-around; margin-bottom: 12px; }
@@ -52,7 +52,7 @@
   .streifen { position: absolute; left: 0; right: 0; top: 0; height: 100%; will-change: transform; }
   .zelle { height: 100%; display: flex; align-items: center; justify-content: center; }
   .walze .sym { width: 80%; height: 70%; display: flex; align-items: center; justify-content: center;
-                font-size: clamp(2.2rem, 11vw, 4rem); line-height: 1; }
+                font-size: clamp(2.2rem, min(11vw, 16vh), 9rem); line-height: 1; }
   .sym svg, .sym img { width: 100%; height: 100%; object-fit: contain; }
 
   /* Video: versteckt (schwarz), bis es wirklich läuft */
@@ -94,7 +94,7 @@
   <div class="wrap">
     <div class="automat">
       <!-- HIER ANPASSEN: Schriftzug oben auf dem Automaten -->
-      <div class="titel">ESN Wichteln 2026</div>
+      <div class="titel">ESN Throwback 2026</div>
       <div class="lichter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
       <div class="display">
