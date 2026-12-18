@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ESN Wichteln 2026</title>
 <style>
@@ -112,8 +113,11 @@
     </div>
   </div>
 
-<script src="videos.js"></script>
-<script src="symbole.js"></script>
+<script>
+  // Listen immer frisch laden (kein alter Stand aus dem Browser-Cache)
+  document.write('<script src="videos.js?v=' + Date.now() + '"><\/script>');
+  document.write('<script src="symbole.js?v=' + Date.now() + '"><\/script>');
+</script>
 <script>
   // Die Listen stehen in videos.js und symbole.js.
 
