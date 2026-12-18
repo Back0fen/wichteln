@@ -124,7 +124,8 @@
   // ============================================================
   // EINSTELLUNGEN
   // ============================================================
-  const CHANCE_DREI_GLEICHE = 0.30;   // 30 % der Züge: drei gleiche Symbole -> Bild/GIF
+  const CHANCE_DREI_GLEICHE = 0.30;   // 30 % der Züge: drei gleiche Symbole -> Video oder Bild/GIF.
+                                      // Sonst (keine drei gleichen) kommt gar nichts.
   const ERGEBNIS_STEHEN_MS  = 2000;   // so lange bleiben die Walzen stehen, bevor Video/Bild kommt
 
   // ---------- Ergebnisse: YouTube-Videos und Bilder/GIFs ----------
@@ -156,12 +157,10 @@
   }
 
   // Nächsten Zug schon vorher festlegen, damit das Video vorbereitet werden kann
+  const ALLE = VIDEO_LISTE.concat(BILD_LISTE);
   function planeZug() {
-    let dreiGleiche;
-    if (!VIDEO_LISTE.length) dreiGleiche = true;
-    else if (!BILD_LISTE.length) dreiGleiche = false;
-    else dreiGleiche = Math.random() < CHANCE_DREI_GLEICHE;
-    return { dreiGleiche: dreiGleiche, ergebnis: ziehe(dreiGleiche ? BILD_LISTE : VIDEO_LISTE) };
+    const dreiGleiche = ALLE.length > 0 && Math.random() < CHANCE_DREI_GLEICHE;
+    return { dreiGleiche: dreiGleiche, ergebnis: dreiGleiche ? ziehe(ALLE) : null };
   }
   let geplant = planeZug();
 
@@ -201,7 +200,7 @@
     hinweis.textContent = 'Zieh am Hebel! 👉';
   }
   function onYouTubeIframeAPIReady() {
-    const ersteId = geplant.ergebnis.typ === 'video' ? geplant.ergebnis.id : VIDEO_LISTE[0].id;
+    const ersteId = (geplant.ergebnis && geplant.ergebnis.typ === 'video') ? geplant.ergebnis.id : VIDEO_LISTE[0].id;
     player = new YT.Player('player', {
       videoId: ersteId,
       playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
@@ -211,7 +210,8 @@
           hinweis.textContent = 'Zieh am Hebel! 👉';
         },
         onStateChange: e => {
-          if (e.data !== YT.PlayerState.PLAYING || !aktuell || aktuell.typ !== 'video') return;
+          if (e.data !== YT.PlayerState.PLAYING) return;
+          if (!aktuell || aktuell.typ !== 'video') { player.pauseVideo(); return; }   // gehört nicht zum aktuellen Zug
           if (wartetAufStart) {
             // Video ist angelaufen (stumm, versteckt): anhalten und warten, bis es gezeigt werden darf
             wartetAufStart = false;
@@ -245,9 +245,11 @@
   }
 
   // ---------- Hebel ----------
+  let zugNr = 0;   // zählt die Züge, damit alte Timer keinen neuen Zug stören
   hebel.addEventListener('click', () => {
     if (!playerBereit) { hinweis.textContent = 'lädt noch … einen Moment'; return; }
     const zug = geplant;
+    const meinZug = ++zugNr;
     aktuell = zug.ergebnis;
 
     hebel.disabled = true;
@@ -261,13 +263,13 @@
     gifBox.classList.remove('an');
     walzenEl.style.opacity = 1;
 
-    if (aktuell.typ === 'video') {
+    if (player) { player.mute(); player.pauseVideo(); }
+    if (aktuell && aktuell.typ === 'video') {
       // Im Klick starten (stumm), damit der Browser später Ton erlaubt. Läuft kurz an und wird dann angehalten.
       player.mute();
       wartetAufStart = true;
       player.loadVideoById(aktuell.id);
-    } else {
-      if (player) { player.mute(); player.pauseVideo(); }
+    } else if (aktuell) {
       gif.src = aktuell.url;
     }
 
@@ -280,8 +282,10 @@
         w.classList.remove('dreht');
         setzeSymbol(w, stellung[i]);
         if (i === walzen.length - 1) {
+          if (!aktuell) { hebel.disabled = false; return; }   // keine drei gleichen -> nichts zeigen
           // Ergebnis stehen lassen, dann Video/Bild zeigen
           setTimeout(() => {
+            if (meinZug !== zugNr) return;
             zeigenErlaubt = true;
             if (aktuell.typ === 'video') {
               player.seekTo(0, true);
@@ -289,7 +293,7 @@
               player.playVideo();
             }
             zeigen();
-            setTimeout(() => { hebel.disabled = false; }, 5000);  // Sicherheitsnetz
+            setTimeout(() => { if (meinZug === zugNr) hebel.disabled = false; }, 5000);  // Sicherheitsnetz
           }, ERGEBNIS_STEHEN_MS);
         }
       }, 1000 + i * 450);
