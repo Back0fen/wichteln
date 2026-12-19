@@ -24,7 +24,7 @@
 // Dann bleibt das Display schwarz. So ein Video einfach wieder löschen.
 // ============================================================
 const VIDEOS = [
-  "https://www.youtube.com/watch?v=dQw4w9WgXcQ",   // Rickroll
+  "https://www.youtube.com/watch?v=QDia3e12czc",   // Rickroll
   "https://www.youtube.com/watch?v=iDLmYZ5HqgM",   // Metal Pipe
   "https://youtu.be/9bxaZSBS89g?si=bE_dfbkWL6jH9kRi&t=12", //rari
   "https://www.youtube.com/watch?v=OyDyOweu-PA", // polish cow
