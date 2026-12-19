@@ -335,7 +335,7 @@
     const ersteId = (geplant.ergebnis && geplant.ergebnis.typ === 'video') ? geplant.ergebnis.id : (YT_LISTE[0] || {}).id;
     player = new YT.Player('player', {
       videoId: ersteId,
-      playerVars: { playsinline: 1, rel: 0, controls: 0, modestbranding: 1, disablekb: 1 },
+      playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
       events: {
         onReady: () => {
           playerBereit = true;
