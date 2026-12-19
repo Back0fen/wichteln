@@ -35,6 +35,14 @@
   .lichter span:nth-child(even) { animation-delay: .5s; }
   @keyframes blinken { 50% { opacity: .25; } }
 
+  /* Gewinn: Automat blinkt kurz, bevor das Ergebnis kommt */
+  .automat.gewinn { animation: gewinnBlinken .25s steps(1) infinite; }
+  .automat.gewinn .lichter span { animation-duration: .2s; }
+  @keyframes gewinnBlinken {
+    0%   { border-color: #ffcc33; box-shadow: 0 0 0 4px #7a0a10, 0 0 40px 12px #ffcc33, inset 0 6px 14px rgba(255,255,255,.25); filter: brightness(1.25); }
+    50%  { border-color: #fff;    box-shadow: 0 0 0 4px #7a0a10, 0 0 10px 2px #ff5500,  inset 0 6px 14px rgba(255,255,255,.25); filter: brightness(1); }
+  }
+
   /* Display: 16:9, enthält erst die Walzen, dann das Video */
   .display {
     position: relative; width: 100%; padding-top: 56.25%; border-radius: 12px; overflow: hidden;
@@ -156,7 +164,7 @@
   // ============================================================
   // EINSTELLUNGEN
   // ============================================================
-  const CHANCE_DREI_GLEICHE = 1.00;   // 30 % der Züge: drei gleiche Symbole -> Video oder Bild/GIF.
+  const CHANCE_DREI_GLEICHE = 0.50;   // 50 % der Züge: drei gleiche Symbole -> Video oder Bild/GIF.
                                       // Sonst (keine drei gleichen) kommt gar nichts.
   const ERGEBNIS_STEHEN_MS  = 2000;   // so lange bleiben die Walzen stehen, bevor Video/Bild kommt
 
@@ -370,6 +378,7 @@
   const dateiBox = document.getElementById('datei-box');
   const datei = document.getElementById('datei');
   const hebel = document.getElementById('hebel');
+  const automatEl = document.querySelector('.automat');
 
   function zeigen() {
     if (!zeigenErlaubt) return;
@@ -434,8 +443,10 @@
       dreheWalze(w, i, stellung[i], () => {
         if (i === walzen.length - 1) {
           if (!aktuell) { hebel.disabled = false; return; }   // keine drei gleichen -> nichts zeigen
+          automatEl.classList.add('gewinn');   // drei gleiche: Automat blinkt
           // Ergebnis stehen lassen, dann Video/Bild zeigen
           setTimeout(() => {
+            automatEl.classList.remove('gewinn');
             if (meinZug !== zugNr) return;
             zeigenErlaubt = true;
             if (aktuell.typ === 'datei') {
