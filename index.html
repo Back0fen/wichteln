@@ -188,9 +188,17 @@
 
   // Nächsten Zug schon vorher festlegen, damit das Video vorbereitet werden kann
   const ALLE = VIDEO_LISTE.concat(BILD_LISTE);
+  // YouTube-Videos, die nicht abspielbar sind (privat, gelöscht, Einbetten verboten), werden übersprungen
+  const kaputt = new Set();
+  const nutzbar = e => !(e.typ === 'video' && kaputt.has(e.id));
+  function zieheNutzbar() {
+    for (let i = 0; i < ALLE.length * 2; i++) { const e = ziehe(ALLE); if (nutzbar(e)) return e; }
+    return ALLE.find(nutzbar) || null;
+  }
   function planeZug() {
     const dreiGleiche = ALLE.length > 0 && Math.random() < CHANCE_DREI_GLEICHE;
-    return { dreiGleiche: dreiGleiche, ergebnis: dreiGleiche ? ziehe(ALLE) : null };
+    const ergebnis = dreiGleiche ? zieheNutzbar() : null;
+    return { dreiGleiche: dreiGleiche && !!ergebnis, ergebnis: ergebnis };
   }
   let geplant = planeZug();
 
@@ -274,6 +282,20 @@
         onReady: () => {
           playerBereit = true;
           hinweis.textContent = 'Zieh am Hebel! 👉';
+        },
+        onError: () => {
+          if (!aktuell || aktuell.typ !== 'video') return;
+          kaputt.add(aktuell.id);
+          console.warn('YouTube-Video nicht abspielbar, wird übersprungen:', aktuell.id);
+          // gleich ein anderes YouTube-Video nehmen
+          let ersatz = null;
+          for (let i = 0; i < YT_LISTE.length * 2 && !ersatz; i++) { const v = ziehe(YT_LISTE); if (!kaputt.has(v.id)) ersatz = v; }
+          if (!ersatz) { hebel.disabled = false; return; }
+          aktuell = ersatz;
+          if (!zeigenErlaubt) player.mute();
+          wartetAufStart = !zeigenErlaubt;
+          player.loadVideoById({ videoId: ersatz.id, startSeconds: ersatz.start });
+          if (zeigenErlaubt) player.unMute();
         },
         onStateChange: e => {
           if (e.data !== YT.PlayerState.PLAYING) return;
