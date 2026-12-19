@@ -35,12 +35,11 @@
   .lichter span:nth-child(even) { animation-delay: .5s; }
   @keyframes blinken { 50% { opacity: .25; } }
 
-  /* Gewinn: Automat blinkt kurz, bevor das Ergebnis kommt */
-  .automat.gewinn { animation: gewinnBlinken .25s steps(1) infinite; }
-  .automat.gewinn .lichter span { animation-duration: .2s; }
+  /* Gewinn: nur der schwarze Rahmen ums Display blinkt kurz, bevor das Ergebnis kommt */
+  .automat.gewinn .display { animation: gewinnBlinken .3s steps(1) infinite; }
   @keyframes gewinnBlinken {
-    0%   { border-color: #ffcc33; box-shadow: 0 0 0 4px #7a0a10, 0 0 40px 12px #ffcc33, inset 0 6px 14px rgba(255,255,255,.25); filter: brightness(1.25); }
-    50%  { border-color: #fff;    box-shadow: 0 0 0 4px #7a0a10, 0 0 10px 2px #ff5500,  inset 0 6px 14px rgba(255,255,255,.25); filter: brightness(1); }
+    0%  { border-color: #ffcc33; box-shadow: inset 0 0 25px rgba(0,0,0,.9), 0 0 18px 4px rgba(255,204,51,.8); }
+    50% { border-color: #333;    box-shadow: inset 0 0 25px rgba(0,0,0,.9); }
   }
 
   /* Display: 16:9, enthält erst die Walzen, dann das Video */
