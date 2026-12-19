@@ -157,9 +157,12 @@
     return null;                           // kein YouTube -> Bild/GIF
   }
   const VIDEO_LISTE = [], BILD_LISTE = [];
+  const PLAYLISTS = [];   // YouTube-Playlists: werden beim Laden in einzelne Videos aufgelöst
   VIDEOS.forEach(e => {
     const id = ytId(e);
-    if (id) VIDEO_LISTE.push({ typ: 'video', id: id, start: startZeit(e) });
+    const pl = String(e).match(/[?&]list=([\w-]+)/);
+    if (pl && !/[?&]v=/.test(String(e))) PLAYLISTS.push(pl[1]);
+    else if (id) VIDEO_LISTE.push({ typ: 'video', id: id, start: startZeit(e) });
     else if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(e).trim())) VIDEO_LISTE.push({ typ: 'datei', url: pfad(e, 'videos') });
     else BILD_LISTE.push({ typ: 'bild', url: pfad(e, 'videos') });
   });
@@ -264,17 +267,44 @@
 
   // ---------- YouTube-Player vorladen (unsichtbar) ----------
   const hinweis = document.getElementById('hinweis');
-  let player = null, playerBereit = !YT_LISTE.length;
+  let player = null, playerBereit = !YT_LISTE.length && !PLAYLISTS.length;
   let aktuell = null, zeigenErlaubt = false, laeuft = false, wartetAufStart = false;
-  if (YT_LISTE.length) {
+  if (YT_LISTE.length || PLAYLISTS.length) {
     const tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(tag);
   } else {
     hinweis.textContent = 'Zieh am Hebel! 👉';
   }
+  // Playlist in einzelne Videos auflösen (unsichtbarer Hilfs-Player) und zur Auswahl hinzufügen
+  function ladePlaylist(listId) {
+    const div = document.createElement('div');
+    div.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:0;';
+    document.body.appendChild(div);
+    let versuche = 0;
+    const helfer = new YT.Player(div, {
+      playerVars: { listType: 'playlist', list: listId },
+      events: { onReady: () => {
+        const pruefen = () => {
+          const ids = helfer.getPlaylist && helfer.getPlaylist();
+          if (ids && ids.length) {
+            ids.forEach(vid => {
+              if (YT_LISTE.some(v => v.id === vid)) return;   // schon drin
+              const e = { typ: 'video', id: vid, start: 0 };
+              VIDEO_LISTE.push(e); YT_LISTE.push(e); ALLE.push(e);
+            });
+            stapel.delete(ALLE);   // neu mischen, damit die neuen Videos gleich mit drin sind
+            helfer.destroy(); div.remove();
+          } else if (++versuche < 30) setTimeout(pruefen, 500);
+        };
+        pruefen();
+      } }
+    });
+  }
+
   function onYouTubeIframeAPIReady() {
-    const ersteId = (geplant.ergebnis && geplant.ergebnis.typ === 'video') ? geplant.ergebnis.id : YT_LISTE[0].id;
+    PLAYLISTS.forEach(ladePlaylist);
+    const ersteId = (geplant.ergebnis && geplant.ergebnis.typ === 'video') ? geplant.ergebnis.id : (YT_LISTE[0] || {}).id;
     player = new YT.Player('player', {
       videoId: ersteId,
       playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },

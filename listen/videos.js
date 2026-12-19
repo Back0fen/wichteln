@@ -8,6 +8,9 @@
 //       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
 //     Kurzlinks (youtu.be/...) und Shorts-Links gehen auch.
 //
+//   - Eine ganze YouTube-Playlist: den Playlist-Link einfügen.
+//     Alle Videos daraus kommen automatisch mit in die Auswahl.
+//
 //   - Ein GIF oder Bild aus dem Internet: direkter Link, der auf
 //     .gif, .png oder .jpg endet.
 //       "https://media.tenor.com/....gif",
@@ -28,6 +31,8 @@ const VIDEOS = [
   "https://www.youtube.com/watch?v=PQ_HvLHvCYo", // Drachenlord Motorrad
   "https://youtu.be/-BkrdU0mKyQ?si=5VL-SEKS5BhwWJ8j&t=4", // Barcelona
   "ESN_AMUMU_2.01244.mp4",   // eigenes Video (liegt im Ordner videos/)
+  "Boxkampf_Garten.mp4",   // eigenes Video (liegt im Ordner videos/)
+  "https://youtube.com/playlist?list=PLkQ5zHrkTdt0MlIWATm8QhLmSQAI0PxS7",   // ganze Playlist: alle Videos daraus kommen in die Auswahl
   "https://porngifmag.com/content/2018/12/allfinegirls-nekane-and-ulia_001.gif", //tits
   //"https://media.tenor.com/55XvMWhnXyEAAAAd/cat-dancing-gif-animated-cat-dancing.gif",   // tanzende Katze
 ];
