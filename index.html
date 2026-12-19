@@ -168,12 +168,20 @@
   BILD_LISTE.forEach(b => { const img = new Image(); img.src = b.url; });
   const YT_LISTE = VIDEO_LISTE.filter(v => v.typ === 'video');
 
-  // Zufällig aus einer Liste, möglichst nicht zweimal hintereinander dasselbe
-  const letzte = new Map();
+  // Gerechter Zufall wie beim Kartenmischen: Erst kommt jeder Eintrag genau einmal
+  // in zufälliger Reihenfolge, dann wird neu gemischt. So kommt nichts doppelt,
+  // bevor nicht alles andere einmal dran war.
+  const stapel = new Map(), letzte = new Map();
   function ziehe(liste) {
-    let neu;
-    do { neu = liste[Math.floor(Math.random() * liste.length)]; }
-    while (liste.length > 1 && neu === letzte.get(liste));
+    let st = stapel.get(liste);
+    if (!st || !st.length) {
+      st = liste.slice();
+      for (let i = st.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [st[i], st[j]] = [st[j], st[i]]; }
+      // nicht direkt mit dem zuletzt gezeigten weitermachen
+      if (st.length > 1 && st[st.length - 1] === letzte.get(liste)) [st[0], st[st.length - 1]] = [st[st.length - 1], st[0]];
+      stapel.set(liste, st);
+    }
+    const neu = st.pop();
     letzte.set(liste, neu);
     return neu;
   }
