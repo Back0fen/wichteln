@@ -18,13 +18,13 @@
 
   /* ---------- Automat ---------- */
   .automat {
-    width: min(calc(100vw - 4.5rem), calc((100vh - 1.5rem - 190px) / 0.5625)); max-width: 1400px; padding: 18px 18px 22px; border-radius: 26px 26px 14px 14px;
+    width: min(calc(100vw - 4.5rem), calc((100vh - 1.5rem - 250px) / 0.5625)); max-width: 1400px; padding: 18px 18px 22px; border-radius: 26px 26px 14px 14px;
     background: linear-gradient(180deg, #e0262f, #9c0f18);
     border: 5px solid #ffcc33;
     box-shadow: 0 0 0 4px #7a0a10, 0 25px 60px rgba(0,0,0,.7), inset 0 6px 14px rgba(255,255,255,.25);
   }
   .titel {
-    font-size: clamp(1.4rem, min(5vw, 6vh), 3.6rem); font-weight: bold; letter-spacing: 3px; color: #ffe066;
+    font-size: clamp(1rem, min(4.6vw, 6vh), 3.6rem); font-weight: bold; letter-spacing: .08em; white-space: nowrap; color: #ffe066;
     text-shadow: 0 0 10px #ff9900, 0 0 22px #ff5500; margin-bottom: 12px;
   }
   .lichter { display: flex; justify-content: space-around; margin-bottom: 12px; }
@@ -76,15 +76,12 @@
     border-radius: 0 10px 10px 0; position: relative; align-self: center; margin-top: 40px;
   }
   #hebel {
-    position: absolute; left: 4px; bottom: 45px; width: 60px; height: 200px;
-    cursor: pointer; border: none; background: none; transform-origin: 9px 100%;
+    position: absolute; left: -17px; bottom: 45px; width: 60px; height: 200px; padding: 0;
+    cursor: pointer; border: none; background: none; transform-origin: 30px 100%;
     transition: transform .25s ease-in; -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.5));
   }
-  #hebel .stange { position: absolute; left: 4px; bottom: 0; width: 10px; height: 170px;
-                   background: linear-gradient(90deg, #999, #eee, #999); border-radius: 5px; }
-  #hebel .kugel { position: absolute; left: -9px; top: 0; width: 36px; height: 36px; border-radius: 50%;
-                  background: radial-gradient(circle at 35% 30%, #ff7b7b, #c00 60%, #700);
-                  box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+  #hebel svg { width: 100%; height: 100%; display: block; overflow: visible; }
   #hebel.gezogen { transform: scaleY(-1); }
   #hebel:disabled { cursor: default; }
   #hebel:focus-visible { outline: 3px dashed #ffcc33; outline-offset: 4px; }
@@ -94,7 +91,7 @@
   <div class="wrap">
     <div class="automat">
       <!-- HIER ANPASSEN: Schriftzug oben auf dem Automaten -->
-      <div class="titel">ESN Throwback 2026</div>
+      <div class="titel">ESN Wichteln 2026<br>Throwback Gambling</div>
       <div class="lichter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
       <div class="display">
@@ -113,7 +110,27 @@
     </div>
 
     <div class="hebel-halter">
-      <button id="hebel" aria-label="Hebel ziehen"><span class="stange"></span><span class="kugel"></span></button>
+      <button id="hebel" aria-label="Hebel ziehen">
+        <svg viewBox="0 0 60 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="chrom" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#999"/><stop offset=".5" stop-color="#eee"/><stop offset="1" stop-color="#999"/>
+            </linearGradient>
+            <radialGradient id="rotglanz" cx=".35" cy=".3" r=".75">
+              <stop offset="0" stop-color="#ff7b7b"/><stop offset=".6" stop-color="#c00"/><stop offset="1" stop-color="#700"/>
+            </radialGradient>
+          </defs>
+          <!-- Schaft -->
+          <rect x="19" y="34" width="22" height="146" rx="11" fill="url(#chrom)"/>
+          <!-- Kugeln unten -->
+          <circle cx="17" cy="184" r="15" fill="url(#rotglanz)"/>
+          <circle cx="43" cy="184" r="15" fill="url(#rotglanz)"/>
+          <!-- Spitze -->
+          <path d="M14 48 C 12 22, 22 4, 30 4 C 38 4, 48 22, 46 48 C 40 52, 20 52, 14 48 Z" fill="url(#rotglanz)"/>
+          <path d="M30 8 L30 18" stroke="#700" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="24" cy="20" rx="4" ry="7" fill="#fff" opacity=".35"/>
+        </svg>
+      </button>
     </div>
   </div>
 
